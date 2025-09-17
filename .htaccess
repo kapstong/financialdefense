@@ -1,0 +1,29 @@
+# Minimal .htaccess for testing
+# Disable directory browsing
+Options -Indexes
+
+# Hide sensitive files
+<Files ".env">
+    Require all denied
+</Files>
+
+<Files "*.log">
+    Require all denied
+</Files>
+
+<Files "production-cleanup.php">
+    Require all denied
+</Files>
+
+<Files "setup-environment.php">
+    Require all denied
+</Files>
+
+<Files "setup_database.php">
+    Require all denied
+</Files>
+
+# Prevent access to backup files
+<FilesMatch "\.(bak|backup|old|tmp|sql)$">
+    Require all denied
+</FilesMatch>

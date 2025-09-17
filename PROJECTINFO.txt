@@ -1,0 +1,77 @@
+ATIERA Finance Suite — Project Information (Revised)
+=================================================
+
+Overview
+--------
+ATIERA Finance is the accounting backbone for a hotel–restaurant platform. It provides:
+- General Ledger (GL), Accounts Receivable (AR) & Collections, Accounts Payable (AP), Disbursements
+- Budget Management and Financial Reporting
+- REST endpoints used by PMS/POS, HR, Procurement/Warehousing, and Fleet/Transport
+
+What’s New in This Revision
+---------------------------
+- Integrated Business Process Architecture (BPA) links for **HR**, **Logistics 1 (Procurement & Warehousing)**, and **Logistics 2 (Fleet & Transportation)**.
+- Listed the **payloads each department sends**, the **endpoints they hit**, and their **GL/Budget effects**.
+- Kept security (MFA, CSRF, JWT), environment, and database details aligned with the codebase.
+
+Core Features
+-------------
+- GL & Journals; AR/Collections; AP/Vendors; Disbursements; Budgets; Reports
+- Authentication: Session (UI) & JWT (API); CSRF; MFA (TOTP); CORS allow‑list
+- AI Assistant; API key/token management; secure uploads; caching & logging
+
+Key Data Objects
+----------------
+- **Sales/Charges**: folios, POS tickets, event packages
+- **Source Docs**: PR/PO/GRN, supplier invoices, credit notes
+- **People Costs**: timesheets, payroll, leave accruals, claims
+- **Movements**: inventory usage, asset capitalization & depreciation, fleet trips
+- **Cash/Bank**: collections, gateway settlements/fees, vendor & employee payments
+- **Masters**: vendors, customers, items/SKUs, outlets/departments/cost centers, tax codes
+
+Department BPA Connections
+--------------------------
+**HR (Talent → Compensation)**
+- Sends: payroll runs, statutory remittances, leave & overtime accruals, claims/reimbursements, HMO/benefits.
+- Finance impact: `/api/v1/journal` (payroll & accruals), `/api/v1/bills` (remittances/claims), `/api/v1/disbursements` (payouts).
+- Dimensions: `employee_id`, `cost_center`, `period`, `tax_code`.
+
+**Logistics 1 (Procurement & Warehousing)**
+- Sends: vendor master, PR/PO/GRN, supplier invoices, capex and maintenance costs.
+- Finance impact: `/vendors`, `/bills`, `/disbursements`, `/journal` (GR/IR, COGS, capitalization & depreciation), `/budgets` (gating/variance).
+
+**Logistics 2 (Fleet & Transportation)**
+- Sends: fuel/repairs/parts bills, trip advances & liquidations, trip usage & allocation.
+- Finance impact: `/bills`, `/disbursements`, `/journal` (allocation by vehicle/route/department), `/budgets` (consumption).
+
+API Surface (Samples)
+---------------------
+`/api/v1/accounts`, `/api/v1/journal`, `/api/v1/folios`, `/api/v1/pos/transactions`, `/api/v1/vendors`, `/api/v1/bills`, `/api/v1/disbursements`, `/api/v1/collections`, `/api/v1/reports`, `/api/v1/budgets`
+
+Database (Core Tables)
+----------------------
+`accounts`, `journal_entries`, `journal_lines`, `vendors`, `bills`, `bill_items`,
+`invoices`, `invoice_items`, `collections`, `collection_actions`, `folios`, `folio_charges`,
+`folio_payments`, `pos_transactions`, `disbursements`, `disbursement_allocations`,
+`users`, `roles`, `user_mfa_settings`, `department_budgets`, `customers`
+
+Compliance (PH)
+---------------
+VAT 12% (output/input), EWT & final taxes with 2307 support, OR/SI sequencing and audit trail, E‑Invoicing/EIS readiness, payroll remittances (SSS/PhilHealth/HDMF).
+
+Environment & Setup
+-------------------
+- Configure `.env` (DB, JWT, CORS); import `database/schema.sql`; run `setup_database.php` and `check_table.php`.
+- Serve project root (e.g., `/financial`). Use UI or REST endpoints under `/api/v1`.
+- Optional: connect external Payroll (`../PAYROLL/change-password.php`) for user sync and postings.
+
+Posting & Mapping Notes
+-----------------------
+- Always include **dimensions** (`cost_center`, `department`, `project_id`, `vehicle_id`, `item_id`, `employee_id`) on lines when available.
+- Use `vat_code`/`ewt_code` for PH tax computation; accruals post via `/journal` and auto‑reverse on match.
+- Attach source documents to uploads and reference them in payloads.
+
+Next Steps
+----------
+- Publish JSON Schemas for HR/Log1/Log2 payloads and the account‑mapping matrix.
+- Add BIR/EIS report extracts and bank reconciliation templates.

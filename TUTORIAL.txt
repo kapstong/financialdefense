@@ -1,0 +1,753 @@
+ATIERA FINANCIAL SYSTEM - COMPREHENSIVE USER TUTORIAL
+=====================================================
+
+OVERVIEW
+--------
+The ATIERA Financial System is a comprehensive accounting and financial management platform designed for hotel-restaurant operations. It provides complete General Ledger, Accounts Receivable, Accounts Payable, Collections, Disbursements, Budget Management, and Reporting capabilities with full API integration for external systems.
+
+SYSTEM ARCHITECTURE
+-------------------
+- Frontend: PHP-based web interface with Tailwind CSS
+- Backend: PHP with MySQL database
+- API: RESTful endpoints for external integrations
+- Security: JWT authentication, CSRF protection, MFA support
+- Integration: Supports HR, Logistics, and PMS system connections
+
+MAIN MODULES AND THEIR PURPOSES
+===============================
+
+1. GENERAL LEDGER (General Ledger.php)
+=====================================
+Purpose: Central accounting system managing all financial transactions and chart of accounts.
+
+Sub-modules:
+- Journal Entries: Record all financial transactions with double-entry bookkeeping
+- Trial Balance: View account balances and verify accounting equation
+- Ledger Reports: Detailed account activity and balances
+
+What happens when you click:
+- "Add Journal Entry" → Opens form to create new journal entry with debit/credit lines
+- "View Trial Balance" → Displays all account balances grouped by type (Assets, Liabilities, Equity, Revenue, Expenses)
+- "Account Details" → Shows detailed transaction history for specific account
+- "Post Entry" → Validates and posts journal entry to General Ledger, updates account balances
+- "Reverse Entry" → Creates reversing entry for previously posted transactions
+
+Data Flow:
+- Journal entries → journal_entries table → journal_lines table → updates account balances
+- Trial balance pulls from accounts table with current balances
+- All transactions are audited and logged
+
+2. ACCOUNTS RECEIVABLE (Accounts Receivable.php)
+===============================================
+Purpose: Manages money owed by customers from sales, services, and guest folios.
+
+Sub-modules:
+- Open Invoices: View unpaid customer invoices
+- Payment History: Track all customer payments received
+- Customer Management: Maintain customer master data
+- Aging Reports: Analyze outstanding receivables by age
+
+What happens when you click:
+- "Create Invoice" → Opens invoice creation form for customer billing
+- "Record Payment" → Records customer payment against specific invoices
+- "View Aging" → Shows receivables grouped by 30, 60, 90+ days overdue
+- "Send Reminder" → Generates collection reminder for overdue accounts
+- "Apply Credit" → Applies customer credit memos to outstanding invoices
+
+Data Flow:
+- Invoices → invoices table → invoice_items table
+- Payments → collections table → updates invoice balances
+- Customer data → customers table
+- Integration with folios for hotel guest billing
+
+3. COLLECTIONS (Collections.php)
+===============================
+Purpose: Manages collection activities for overdue receivables and payment follow-up.
+
+Sub-modules:
+- Pending Collections: List of accounts requiring collection action
+- Collection History: Track all collection activities and outcomes
+- Collection Templates: Predefined collection letter templates
+- Collection Reports: Analysis of collection effectiveness
+
+What happens when you click:
+- "Start Collection" → Initiates collection process for specific customer
+- "Record Contact" → Logs collection call/email activity
+- "Send Letter" → Generates and sends collection letter using templates
+- "Mark Resolved" → Closes collection case when payment received
+- "Escalate" → Moves account to next collection level (internal/external)
+
+Data Flow:
+- Collection cases → collections table → collection_actions table
+- Templates → collection_templates table
+- Activities logged in audit_log table
+
+4. ACCOUNTS PAYABLE (Accounts Payable.php)
+=========================================
+Purpose: Manages money owed to vendors and suppliers.
+
+Sub-modules:
+- Open Bills: View unpaid vendor invoices
+- Payment Schedule: Plan and schedule vendor payments
+- Vendor Management: Maintain vendor master data
+- Bill Approval: Workflow for bill approval and processing
+
+What happens when you click:
+- "Create Bill" → Opens bill entry form for vendor invoices
+- "Approve Bill" → Approves bill for payment processing
+- "Schedule Payment" → Sets up payment schedule for approved bills
+- "View Vendor" → Shows vendor details and payment history
+- "Match PO" → Matches bill to purchase order for three-way matching
+
+Data Flow:
+- Bills → bills table → bill_items table
+- Vendors → vendors table
+- Payments → disbursements table (linked to bills)
+- Approval workflow updates bill status
+
+5. DISBURSEMENTS (Disbursement.php)
+==================================
+Purpose: Manages all outgoing payments to vendors, employees, and other parties.
+
+Sub-modules:
+- Disbursement Records: Track all payments made
+- Fund Transfers: Manage bank-to-bank transfers
+- Payment Batches: Group payments for efficient processing
+- Bank Reconciliation: Match payments with bank statements
+
+What happens when you click:
+- "Create Payment" → Opens payment form for vendor/employee
+- "Process Batch" → Processes multiple payments in batch
+- "Bank Transfer" → Initiates electronic fund transfer
+- "Print Check" → Generates check for manual payment
+- "Reconcile" → Matches payment with bank statement entry
+
+Data Flow:
+- Payments → disbursements table → disbursement_allocations table
+- Bank transfers → fund_transfers table
+- Check printing → check_register table
+- Integration with bills for automatic payment application
+
+6. BUDGET MANAGEMENT (Budget Management.php)
+===========================================
+Purpose: Creates, monitors, and manages departmental budgets and financial planning.
+
+Sub-modules:
+- Budget Planning: Create annual/monthly budgets by department
+- Budget Monitoring: Track actual vs. budget performance
+- Variance Analysis: Identify budget overruns and underspending
+- Budget Reports: Generate budget performance reports
+
+What happens when you click:
+- "Create Budget" → Opens budget creation form for department/period
+- "View Variance" → Shows actual vs. budget comparison
+- "Adjust Budget" → Modifies budget amounts during period
+- "Approve Budget" → Approves budget for department use
+- "Export Report" → Generates budget performance report
+
+Data Flow:
+- Budgets → department_budgets table
+- Actuals pulled from journal_entries and other transaction tables
+- Variance calculated in real-time
+- Reports generated from budget vs. actual data
+
+7. REPORTS (Reports.php)
+=======================
+Purpose: Generates comprehensive financial and operational reports.
+
+Sub-modules:
+- Financial Statements: P&L, Balance Sheet, Cash Flow
+- Operational Reports: Department performance, outlet analysis
+- Compliance Reports: Tax reports, audit trails
+- Custom Reports: User-defined report templates
+
+What happens when you click:
+- "Generate P&L" → Creates Profit & Loss statement for selected period
+- "Balance Sheet" → Generates balance sheet as of specific date
+- "Cash Flow" → Shows cash inflows and outflows
+- "Department Report" → Analyzes performance by department/outlet
+- "Export Excel" → Downloads report in Excel format
+
+Data Flow:
+- Reports pull data from all transaction tables
+- Financial statements use chart of accounts structure
+- Custom reports use saved query templates
+- All reports support date range and department filtering
+
+API INTEGRATION MODULES
+======================
+
+The system provides RESTful API endpoints for external system integration:
+
+1. AUTHENTICATION API (/api/v1/auth)
+- Login: POST /api/v1/auth/login
+- Token refresh: POST /api/v1/auth/refresh
+- Logout: POST /api/v1/auth/logout
+
+2. ACCOUNTS API (/api/v1/accounts)
+- Get chart of accounts: GET /api/v1/accounts
+- Trial balance: GET /api/v1/accounts?trial_balance=1
+- Account details: GET /api/v1/accounts/{id}
+
+3. JOURNAL API (/api/v1/journal)
+- Create journal entry: POST /api/v1/journal
+- Get journal entries: GET /api/v1/journal
+- Update entry: PUT /api/v1/journal/{id}
+
+4. BILLS API (/api/v1/bills)
+- Create bill: POST /api/v1/bills
+- Get bills: GET /api/v1/bills
+- Update bill: PUT /api/v1/bills/{id}
+- Delete bill: DELETE /api/v1/bills/{id}
+
+5. VENDORS API (/api/v1/vendors)
+- Create vendor: POST /api/v1/vendors
+- Get vendors: GET /api/v1/vendors
+- Update vendor: PUT /api/v1/vendors/{id}
+
+6. COLLECTIONS API (/api/v1/collections)
+- Create collection: POST /api/v1/collections
+- Get collections: GET /api/v1/collections
+- Collection actions: GET /api/v1/collections/actions
+
+7. DISBURSEMENTS API (/api/v1/disbursements)
+- Create disbursement: POST /api/v1/disbursements
+- Get disbursements: GET /api/v1/disbursements
+- Process payment: PUT /api/v1/disbursements/{id}/process
+
+8. BUDGETS API (/api/v1/budgets)
+- Create budget: POST /api/v1/budgets
+- Get budgets: GET /api/v1/budgets
+- Budget variance: GET /api/v1/budgets/variance
+
+9. FOLIOS API (/api/v1/folios)
+- Create folio: POST /api/v1/folios
+- Get folios: GET /api/v1/folios
+- Update folio: PUT /api/v1/folios/{id}
+
+10. REPORTS API (/api/v1/reports)
+- Financial reports: GET /api/v1/reports?type=pl
+- Custom reports: GET /api/v1/reports?type=custom&id={report_id}
+
+DATABASE STRUCTURE
+==================
+
+Core Tables:
+- accounts: Chart of accounts
+- journal_entries: Journal entry headers
+- journal_lines: Individual debit/credit lines
+- customers: Customer master data
+- vendors: Vendor master data
+- invoices: Customer invoices
+- invoice_items: Invoice line items
+- bills: Vendor bills
+- bill_items: Bill line items
+- collections: Collection activities
+- collection_actions: Collection follow-up actions
+- disbursements: Payment records
+- disbursement_allocations: Payment applications
+- folios: Guest billing accounts
+- folio_charges: Individual folio charges
+- folio_payments: Folio payments
+- department_budgets: Budget data
+- users: System users
+- roles: User roles and permissions
+- audit_log: System audit trail
+
+SECURITY FEATURES
+=================
+- JWT Authentication for API access
+- Session-based authentication for web interface
+- CSRF protection on all forms
+- Multi-Factor Authentication (MFA) support
+- Role-based access control
+- Audit logging for all transactions
+- CORS protection for API endpoints
+
+USER INTERFACE GUIDE (ENHANCED)
+===============================
+
+## OVERVIEW
+The ATIERA Financial System features a modern, responsive web interface built with Tailwind CSS, providing an intuitive user experience across desktop and mobile devices.
+
+## MAIN INTERFACE COMPONENTS
+===========================
+
+### 1. HEADER/NAVBAR
+**Location**: Top of every page
+**Components**:
+- **Logo & Brand**: ATIERA logo with company name (clickable to return to dashboard)
+- **Mobile Menu Button**: Hamburger menu for mobile devices (top-left)
+- **Global Search**: Search across all modules, transactions, and data
+- **Notifications Bell**: Real-time system alerts and reminders
+- **Profile Menu**: User settings, MFA setup, logout options
+- **Theme Toggle**: Switch between light and dark modes
+- **Live Clock**: Real-time date and time display
+
+**Interactive Elements**:
+- Click logo → Returns to dashboard
+- Click search → Opens global search with suggestions
+- Click notifications → Shows notification panel
+- Click profile → Opens user menu dropdown
+- Click theme toggle → Switches between light/dark themes
+
+### 2. SIDEBAR NAVIGATION
+**Location**: Left side of screen (collapsible on mobile)
+**Main Modules**:
+- 🏠 **Dashboard** - System overview and key metrics
+- 📘 **General Ledger** - Core accounting functions
+- 📥 **Accounts Receivable** - Customer billing and collections
+- 📄 **Collections** - Collection management
+- 💳 **Accounts Payable** - Vendor bill management
+- 💸 **Disbursements** - Payment processing
+- 📊 **Budget Management** - Budget planning and monitoring
+- 📑 **Reports** - Financial and operational reports
+
+**Navigation Features**:
+- **Active State**: Current module highlighted in blue
+- **Hover Effects**: Smooth transitions on hover
+- **Mobile Responsive**: Slides in/out on mobile devices
+- **Icon + Text**: Visual icons with descriptive labels
+
+### 3. MAIN CONTENT AREA
+**Layout**: Flexible content area that adapts to screen size
+**Features**:
+- **Context Tabs**: Module-specific sub-navigation
+- **Data Tables**: Sortable, filterable data grids
+- **Modal Dialogs**: Pop-up forms for data entry
+- **Action Buttons**: Primary actions for each module
+- **Status Indicators**: Visual status indicators for records
+
+### 4. MODAL DIALOGS
+**Purpose**: Data entry and detailed views
+**Common Modals**:
+- **Journal Entry Form**: Create/edit journal entries
+- **Bill Entry Form**: Create/edit vendor bills
+- **Payment Form**: Process payments and disbursements
+- **Customer/Vendor Forms**: Manage master data
+- **Report Generation**: Configure and generate reports
+
+**Modal Features**:
+- **Overlay Background**: Semi-transparent backdrop
+- **Close Options**: X button, ESC key, or click outside
+- **Form Validation**: Real-time field validation
+- **Save/Cancel**: Clear action buttons
+- **Responsive Design**: Adapts to screen size
+
+### 5. DATA TABLES
+**Features**:
+- **Sorting**: Click column headers to sort data
+- **Filtering**: Search and filter options
+- **Pagination**: Navigate through large datasets
+- **Row Actions**: Edit, delete, view options per row
+- **Bulk Actions**: Select multiple records for batch operations
+- **Export Options**: Download data in Excel/PDF format
+
+### 6. NOTIFICATION SYSTEM
+**Types**:
+- **Success**: Green notifications for successful operations
+- **Error**: Red notifications for errors and failures
+- **Warning**: Yellow notifications for important alerts
+- **Info**: Blue notifications for general information
+
+**Features**:
+- **Auto-dismiss**: Notifications disappear after 3 seconds
+- **Manual Close**: Click X to close immediately
+- **Stacking**: Multiple notifications stack vertically
+- **Persistent**: Critical notifications remain until acknowledged
+
+## RESPONSIVE DESIGN
+===================
+
+### Desktop (1024px+)
+- **Sidebar**: Always visible on left
+- **Content**: Full width with proper spacing
+- **Search**: Full search bar in header
+- **Tables**: Full table with all columns visible
+
+### Tablet (768px - 1023px)
+- **Sidebar**: Collapsible, overlay style
+- **Content**: Adjusted spacing and sizing
+- **Search**: Condensed search bar
+- **Tables**: Horizontal scrolling for wide tables
+
+### Mobile (767px and below)
+- **Sidebar**: Hidden by default, slides in from left
+- **Content**: Single column layout
+- **Search**: Mobile search button
+- **Tables**: Card-based layout for better readability
+
+## THEME SYSTEM
+==============
+
+### Light Theme (Default)
+- **Background**: White/light gray
+- **Text**: Dark gray/black
+- **Accents**: Blue (#0f1c49)
+- **Cards**: White with subtle shadows
+
+### Dark Theme
+- **Background**: Dark blue gradient
+- **Text**: Light gray/white
+- **Accents**: Gold/yellow highlights
+- **Cards**: Dark gray with enhanced shadows
+
+**Theme Toggle**:
+- Located in header next to profile menu
+- Remembers user preference
+- Smooth transition between themes
+- Affects all interface elements
+
+## INTERACTION PATTERNS
+======================
+
+### 1. FORM INTERACTIONS
+- **Tab Navigation**: Use Tab key to move between fields
+- **Enter Key**: Submits forms (where appropriate)
+- **Escape Key**: Closes modals and cancels operations
+- **Auto-save**: Forms auto-save draft data
+- **Validation**: Real-time field validation with error messages
+
+### 2. TABLE INTERACTIONS
+- **Click Headers**: Sort by column
+- **Double-click Rows**: Open detailed view
+- **Right-click**: Context menu with actions
+- **Checkbox Selection**: Select multiple rows
+- **Drag & Drop**: Reorder columns (where applicable)
+
+### 3. MODAL INTERACTIONS
+- **Click Outside**: Closes modal (if enabled)
+- **Escape Key**: Closes modal
+- **Save Button**: Saves and closes modal
+- **Cancel Button**: Discards changes and closes modal
+- **X Button**: Same as cancel
+
+### 4. SEARCH INTERACTIONS
+- **Type to Search**: Real-time search suggestions
+- **Arrow Keys**: Navigate through suggestions
+- **Enter Key**: Select highlighted suggestion
+- **Clear Button**: Clears search input
+- **Recent Searches**: Shows recent search history
+
+## ACCESSIBILITY FEATURES
+========================
+
+### Keyboard Navigation
+- **Tab Order**: Logical tab sequence through interface
+- **Focus Indicators**: Clear focus indicators for keyboard users
+- **Shortcut Keys**: Common keyboard shortcuts
+- **Skip Links**: Skip to main content options
+
+### Screen Reader Support
+- **ARIA Labels**: Proper labeling for screen readers
+- **Semantic HTML**: Proper HTML structure
+- **Alt Text**: Descriptive alt text for images
+- **Role Attributes**: Proper ARIA roles
+
+### Visual Accessibility
+- **High Contrast**: Sufficient color contrast ratios
+- **Font Sizing**: Scalable text that responds to browser zoom
+- **Focus Indicators**: Clear visual focus indicators
+- **Error States**: Clear error and success states
+
+## PERFORMANCE FEATURES
+======================
+
+### Loading States
+- **Skeleton Screens**: Placeholder content while loading
+- **Progress Indicators**: Loading bars for long operations
+- **Lazy Loading**: Load content as needed
+- **Caching**: Intelligent caching of frequently accessed data
+
+### Optimizations
+- **Image Optimization**: Compressed and optimized images
+- **Code Splitting**: Load only necessary JavaScript
+- **Minification**: Minified CSS and JavaScript
+- **CDN**: Content delivery network for static assets
+
+## CUSTOMIZATION OPTIONS
+=======================
+
+### User Preferences
+- **Theme Selection**: Light or dark theme
+- **Language**: Multi-language support (future)
+- **Date Format**: Customizable date formats
+- **Number Format**: Regional number formatting
+- **Time Zone**: User-specific time zones
+
+### Display Options
+- **Table Density**: Compact or comfortable spacing
+- **Font Size**: Adjustable text size
+- **Column Visibility**: Show/hide table columns
+- **Dashboard Widgets**: Customizable dashboard layout
+
+This comprehensive UI guide ensures users can effectively navigate and utilize all features of the ATIERA Financial System across different devices and preferences.
+
+COMMON WORKFLOWS
+================
+
+1. RECORDING A SALE:
+   - Go to Accounts Receivable → Create Invoice
+   - Enter customer details and line items
+   - System automatically creates journal entry
+   - Invoice appears in Open Invoices list
+
+2. RECEIVING A VENDOR BILL:
+   - Go to Accounts Payable → Create Bill
+   - Enter vendor and bill details
+   - System creates journal entry (Debit: Expense, Credit: Accounts Payable)
+   - Bill appears in Open Bills list
+
+3. MAKING A PAYMENT:
+   - Go to Disbursements → Create Payment
+   - Select vendor and bills to pay
+   - System creates journal entry (Debit: Accounts Payable, Credit: Cash)
+   - Updates bill status to paid
+
+4. RECORDING CUSTOMER PAYMENT:
+   - Go to Accounts Receivable → Record Payment
+   - Select customer and invoices to pay
+   - System creates journal entry (Debit: Cash, Credit: Accounts Receivable)
+   - Updates invoice status
+
+5. MONTH-END CLOSING:
+   - Generate Trial Balance to verify balances
+   - Run Financial Reports (P&L, Balance Sheet)
+   - Review and approve journal entries
+   - Close period in system
+
+INTEGRATION POINTS (PRIORITY SECTION)
+=====================================
+
+The ATIERA Financial System serves as the central accounting hub, integrating seamlessly with external department systems through RESTful APIs. This section details how each department connects to Finance and what data flows between systems.
+
+## 1. HUMAN RESOURCES (HR) INTEGRATION
+====================================
+**Purpose**: Automate payroll processing, employee benefits, and statutory compliance
+
+**HR Modules Connected**:
+- Payroll Processing
+- Time & Attendance
+- Leave Management
+- Claims & Reimbursements
+- Statutory Remittances (SSS/PhilHealth/HDMF)
+- HMO/Benefits Management
+
+**API Endpoints Used**:
+- `POST /api/v1/journal` - Post payroll journal entries
+- `POST /api/v1/bills` - Create statutory remittance bills
+- `POST /api/v1/disbursements` - Process salary payments
+- `POST /api/v1/vendors` - Create employee vendor records
+
+**Data Flow Examples**:
+- **Payroll Run**: HR system sends employee payroll data → Finance creates journal entries (Debit: Salary Expense, Credit: Payroll Payable) → Processes disbursements to employee bank accounts
+- **SSS Remittance**: HR calculates SSS contributions → Finance creates AP bill → Scheduled disbursement to SSS
+- **Employee Claims**: Employee submits expense claim → HR validates → Finance creates AP bill against employee vendor → Processes reimbursement disbursement
+- **Leave Accruals**: HR calculates leave liability → Finance posts accrual journal entries
+
+**Sample Integration Code**:
+```php
+// Post payroll for employee
+$payrollData = [
+    'employee_id' => 123,
+    'gross_salary' => 50000,
+    'tax_withheld' => 5000,
+    'net_pay' => 45000,
+    'cost_center' => 'HR'
+];
+$result = $hrIntegration->postPayroll($payrollData);
+```
+
+## 2. LOGISTICS 1 - PROCUREMENT & WAREHOUSING
+==========================================
+**Purpose**: Automate procurement-to-payment process and inventory management
+
+**Logistics 1 Modules Connected**:
+- Purchase Requisition (PR)
+- Purchase Order (PO) Management
+- Goods Receipt Note (GRN)
+- Supplier Invoice Processing
+- Inventory Management
+- Asset Capitalization
+
+**API Endpoints Used**:
+- `POST /api/v1/vendors` - Create supplier master records
+- `POST /api/v1/bills` - Process purchase orders and supplier invoices
+- `POST /api/v1/journal` - Post GR/IR accruals and inventory adjustments
+- `POST /api/v1/disbursements` - Process vendor payments
+- `GET /api/v1/budgets` - Check budget availability
+
+**Data Flow Examples**:
+- **Purchase Order**: PR approved → PO created → Finance creates AP bill → GRN received → GR/IR accrual posted → Supplier invoice matched → Payment processed
+- **Inventory Consumption**: Items consumed → Finance posts COGS journal entries → Updates inventory balances
+- **Asset Capitalization**: Equipment purchased → Finance capitalizes asset → Posts depreciation entries
+
+**Sample Integration Code**:
+```php
+// Create vendor and post purchase order
+$vendorData = ['name' => 'ABC Supplies', 'email' => 'contact@abc.com'];
+$vendor = $logistics1Integration->createVendor($vendorData);
+
+$poData = [
+    'po_number' => 'PO-20250917-001',
+    'vendor_id' => $vendor['vendor_id'],
+    'items' => [['sku' => 'SKU123', 'quantity' => 10, 'unit_cost' => 500]]
+];
+$result = $logistics1Integration->postPurchaseOrder($poData);
+```
+
+## 3. LOGISTICS 2 - FLEET & TRANSPORTATION
+=======================================
+**Purpose**: Manage fleet operations, trip costs, and transportation expenses
+
+**Logistics 2 Modules Connected**:
+- Fleet & Vehicle Management
+- Trip Planning & Dispatch
+- Driver Management
+- Fuel Management
+- Maintenance Scheduling
+- Cost Allocation
+
+**API Endpoints Used**:
+- `POST /api/v1/bills` - Post fuel and maintenance expenses
+- `POST /api/v1/disbursements` - Process trip advances and liquidations
+- `POST /api/v1/journal` - Allocate trip costs by department
+- `POST /api/v1/budgets` - Update fleet budgets
+- `GET /api/v1/reports` - Generate fleet cost reports
+
+**Data Flow Examples**:
+- **Fuel Purchase**: Vehicle refueled → Finance posts fuel expense bill → Allocates cost by trip/department
+- **Trip Advance**: Driver requests advance → Finance processes disbursement → Trip completed → Liquidation processed
+- **Maintenance**: Vehicle serviced → Finance posts maintenance bill → Updates fleet budget
+- **Cost Allocation**: Trip completed → Finance allocates costs to appropriate departments
+
+**Sample Integration Code**:
+```php
+// Post fuel expense and trip advance
+$fuelData = [
+    'vehicle_id' => 'VH-001',
+    'fuel_type' => 'diesel',
+    'quantity' => 50,
+    'unit_cost' => 45.50,
+    'cost_center' => 'Transport'
+];
+$logistics2Integration->postFuelExpense($fuelData);
+
+$advanceData = [
+    'trip_id' => 'TRIP-001',
+    'driver_id' => 101,
+    'advance_amount' => 5000,
+    'purpose' => 'Manila to Cebu delivery'
+];
+$logistics2Integration->postTripAdvance($advanceData);
+```
+
+## 4. PMS (PROPERTY MANAGEMENT SYSTEM) INTEGRATION
+===============================================
+**Purpose**: Automate hotel operations and guest billing
+
+**PMS Modules Connected**:
+- Guest Check-in/Check-out
+- Room Revenue Management
+- POS (Point of Sale) Operations
+- Event Management
+- Guest Services
+
+**API Endpoints Used**:
+- `POST /api/v1/folios` - Create guest billing accounts
+- `POST /api/v1/collections` - Process guest payments
+- `POST /api/v1/journal` - Post room revenue and POS transactions
+- `GET /api/v1/reports` - Generate hotel performance reports
+
+**Data Flow Examples**:
+- **Guest Check-in**: Guest arrives → PMS creates folio → Finance sets up AR account
+- **Room Charges**: Room service, minibar, etc. → PMS posts to folio → Finance updates AR
+- **Guest Check-out**: Guest pays bill → Finance processes collection → Updates folio status
+- **POS Transactions**: Restaurant/bar sales → Finance posts revenue journal entries
+
+## 5. INTEGRATION CONFIGURATION
+=============================
+
+**Environment Variables** (in .env file):
+```
+# HR Integration
+HR_API_URL=https://hr.atiera.com/api/v1
+HR_API_KEY=your-hr-api-key
+
+# Logistics 1 Integration
+LOGISTICS1_API_URL=https://logistics1.atiera.com/api/v1
+LOGISTICS1_API_KEY=your-logistics1-api-key
+
+# Logistics 2 Integration
+LOGISTICS2_API_URL=https://logistics2.atiera.com/api/v1
+LOGISTICS2_API_KEY=your-logistics2-api-key
+
+# PMS Integration
+PMS_API_URL=https://pms.atiera.com/api/v1
+PMS_API_KEY=your-pms-api-key
+```
+
+**Authentication**: All integrations use JWT tokens with system-specific user IDs
+**Data Format**: JSON payloads with standardized field names
+**Error Handling**: Comprehensive error responses with retry mechanisms
+**Audit Trail**: All integration activities logged in audit_log table
+
+## 6. INTEGRATION MONITORING
+==========================
+
+**Real-time Monitoring**:
+- API call success/failure rates
+- Data processing times
+- Error logs and alerts
+- Integration health checks
+
+**Data Validation**:
+- Required field validation
+- Data type checking
+- Business rule validation
+- Duplicate detection
+
+**Troubleshooting**:
+- Integration logs in /logs/ directory
+- API response debugging
+- Data mapping verification
+- System connectivity checks
+
+TROUBLESHOOTING COMMON ISSUES
+=============================
+
+1. "Unauthorized Access" Error:
+   - Check if user is logged in
+   - Verify user has proper permissions
+   - Clear browser cache and cookies
+
+2. Journal Entry Won't Post:
+   - Verify debits equal credits
+   - Check if accounts are active
+   - Ensure all required fields are filled
+
+3. Report Shows No Data:
+   - Check date range selection
+   - Verify user has access to data
+   - Ensure transactions are posted
+
+4. API Integration Issues:
+   - Verify API authentication token
+   - Check CORS settings
+   - Validate JSON payload format
+
+5. Slow Performance:
+   - Check database connection
+   - Verify server resources
+   - Clear system cache
+
+SUPPORT AND MAINTENANCE
+=======================
+
+- System logs: /logs/ directory
+- Database backup: Regular automated backups
+- User management: Admin panel for user creation/modification
+- System settings: Configuration through settings.php
+- API documentation: Available at /api/v1/docs
+
+This tutorial provides comprehensive guidance for using all aspects of the ATIERA Financial System. For specific technical details or advanced configurations, refer to the API documentation or contact system administrators.
